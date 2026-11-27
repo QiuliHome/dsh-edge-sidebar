@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="color-scheme" content="light dark" />
+  <title>DSH 侧边栏</title>
+  <link rel="stylesheet" href="sidebar.css" />
+</head>
+<body>
+  <header id="topbar">
+    <span class="logo" aria-hidden="true"></span>
+    <span class="title">DSH</span>
+    <span id="statusPill" class="pill pill-unknown" data-i18n-state>…</span>
+    <span id="bridgeDot" class="bridge-dot off" title="浏览器桥接状态">●</span>
+    <span class="spacer"></span>
+    <button id="btnAskPage" class="icon-btn" title="读取当前网页内容并填入 DSH 输入框">📄<span class="btn-text">问本页</span></button>
+    <button id="btnRef" class="icon-btn" title="引用当前页面链接（复制到剪贴板）">📌</button>
+    <button id="btnOpen" class="icon-btn" title="在新标签页打开 DSH">↗</button>
+    <button id="btnSettings" class="icon-btn" title="设置">⚙</button>
+  </header>
+
+  <div id="refTip" class="ref-tip" hidden>已复制页面引用，粘贴到 DSH 输入框即可</div>
+
+  <main id="frameWrap">
+    <iframe id="dshFrame" title="DeepSeek Harness Web" hidden></iframe>
+
+    <section id="overlay" class="overlay">
+      <div class="overlay-card">
+        <div id="overlayIcon" class="overlay-icon">⏳</div>
+        <h2 id="overlayTitle">正在连接 DSH…</h2>
+        <p id="overlayDesc">正在探测本机 DeepSeek Harness Web 服务。</p>
+        <div class="overlay-actions">
+          <button id="btnRetry" class="primary">重试</button>
+          <button id="btnScan" class="ghost">扫描端口</button>
+          <button id="btnCfgFromOverlay" class="ghost">设置</button>
+        </div>
+        <p class="hint" id="overlayHint"></p>
+      </div>
+    </section>
+  </main>
+
+  <aside id="settings" class="settings" hidden>
+    <h3>连接设置</h3>
+    <label for="inpBase">DSH Web 地址</label>
+    <input id="inpBase" type="text" spellcheck="false" placeholder="http://127.0.0.1:63813" />
+    <p class="hint">桌面端每次启动端口可能变化；填错时可用「扫描端口」自动找回。</p>
+
+    <label for="inpSecret">会话密钥（可选）</label>
+    <input id="inpSecret" type="password" spellcheck="false" placeholder="粘贴 .credentials.yaml 中的 secret" />
+    <p class="hint">来自 <code>%USERPROFILE%\.dsh\.credentials.yaml</code> 的
+      <code>records › client-connection/browser-session › payload › secret</code>。
+      留空时使用浏览器里已有的 DSH 登录 Cookie（需要先用 Edge 打开过一次带 token 的 GUI 地址）。</p>
+
+    <label class="check"><input id="inpAutoHeal" type="checkbox" /> DSH 重启后自动扫描新端口</label>
+
+    <div class="settings-actions">
+      <button id="btnSave" class="primary">保存并连接</button>
+      <button id="btnCloseSettings" class="ghost">返回</button>
+    </div>
+  </aside>
+
+  <script src="sidebar.js"></script>
+</body>
+</html>

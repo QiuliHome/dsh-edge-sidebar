@@ -1,0 +1,55 @@
+{
+  "manifest_version": 3,
+  "name": "DSH 侧边栏",
+  "version": "2.0.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAn/AIiY5ve4KSaA+NEBnkrt5bdXTGFWAzb+q3WvWIBaz24wOXhXQUQzYH6U5JIoEV+gn/3KiwygLX2fPoYC5Fj/QBT6ewtvLKScqGfoajRmiNA6NotQE6SBzv34PDyKT/b2QvicXyNn2OnmnJhLT1/4akUCage4A4Th0qYS0YUJck+C8UyieTCTW1427GEaELVmMrCPiyuiBNmwYTaksXUz1RbEPGxOCWsBuFH4rT9awgx7HElpORypIIEAw9wzSe5DyPjriRwb7PmxlybdYVXmvF6ZXoemD83IIoDh8IP7gwE2huGyNy85W9T1HtKcHeWjE7SCwKXJiQYRfc2ntNmQIDAQAB",
+  "description": "在 Edge 侧边栏中使用本机 DeepSeek Harness (DSH)：自动认证、随 DSH 重启自愈、读取当前网页内容并让 DSH 直接操作浏览器。",
+  "permissions": [
+    "alarms",
+    "cookies",
+    "declarativeNetRequest",
+    "offscreen",
+    "nativeMessaging",
+    "scripting",
+    "sidePanel",
+    "storage",
+    "tabs",
+    "webNavigation"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1/*",
+    "http://localhost/*",
+    "ws://127.0.0.1/*",
+    "ws://localhost/*",
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "side_panel": {
+    "default_path": "sidebar.html"
+  },
+  "action": {
+    "default_title": "打开 DSH 侧边栏",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

@@ -1,0 +1,21 @@
+﻿# OS
+Thumbs.db
+.DS_Store
+
+# Local credentials & tokens — NEVER commit
+bridge/bridge-token
+**/bridge-token
+*.pem
+*.crx
+*.zip
+
+# Node
+node_modules/
+
+# Editor
+.vscode/
+.idea/
+
+# Test artifacts
+edge-*.log
+*profile/

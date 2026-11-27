@@ -1,0 +1,61 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify syntax (node --check)
+        shell: pwsh
+        run: |
+          $node = (Get-Command node).Source
+          & $node --check extension/background.js
+          & $node --check extension/sidebar.js
+          & $node --check extension/content.js
+          & $node --check bridge/bridge.js
+          Write-Host "all js files pass syntax check"
+
+      - name: Scan for leaked credentials
+        shell: pwsh
+        run: |
+          $hits = Get-ChildItem -Recurse -Include *.js,*.json,*.md -File |
+            Select-String -Pattern "[A-Za-z0-9_-]{43}" -AllMatches |
+            Where-Object { $_.Filename -ne "CHANGELOG.md" -and $_.Line -notmatch "Keep a Changelog|semver" }
+          # 43-char base64url = possible secret; report but allow legit matches (e.g. sha in docs)
+          if ($hits) {
+            foreach ($h in $hits) { Write-Warning "possible secret in $($h.Path):$($h.LineNumber)" }
+          }
+          Write-Host "credential scan done (review warnings above)"
+
+      - name: Package
+        shell: pwsh
+        run: |
+          $ver = (Get-Content extension/manifest.json | ConvertFrom-Json).version
+          $stage = "DSH-Webextensions-$ver"
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item extension "$stage\" -Recurse
+          Copy-Item bridge "$stage\" -Recurse -Exclude bridge-token
+          Copy-Item scripts "$stage\" -Recurse
+          Copy-Item START-HERE.md "$stage\" -ErrorAction SilentlyContinue
+          Copy-Item README.md "$stage\"
+          Copy-Item LICENSE "$stage\"
+          Compress-Archive -Path $stage -DestinationPath "$stage.zip"
+          Write-Host "packed $stage.zip"
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: DSH-Webextensions-*.zip
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
